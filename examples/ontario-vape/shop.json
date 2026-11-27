@@ -1,0 +1,67 @@
+{
+  "name": "Northline Vapour",
+  "tagline": "adult vaping products · Ontario",
+  "greeting": "Northline Vapour — adult vaping products with delivery across Ontario. Adults 19+ only.",
+  "about": "Ontario retailer of adult vaping products. Every liquid carries the Ontario excise stamp and nicotine is capped at 20 mg/mL. Orders are delivered only to adults 19+ with government-issued photo ID checked at the door.",
+  "address": "Toronto, ON",
+  "hours": "Mon–Sat 10:00–19:00",
+  "phone": "+1 416 555 0100",
+  "managerUsername": "",
+  "links": [],
+  "currency": "CAD",
+  "locale": "en",
+  "minOrder": 0,
+  "delivery": [
+    {
+      "id": "courier",
+      "title": "Local courier (GTA)",
+      "price": 999,
+      "freeFrom": 7500,
+      "needsAddress": true,
+      "ageCheck": true,
+      "note": "Same or next day. ID checked at the door: adults 19+ only"
+    },
+    {
+      "id": "canada-post",
+      "title": "Canada Post · Proof of Age",
+      "price": 1499,
+      "freeFrom": 10000,
+      "needsAddress": true,
+      "ageCheck": true,
+      "note": "Ground service within Ontario, 2–5 business days. ID checked on delivery"
+    }
+  ],
+  "payment": [
+    {
+      "id": "on-delivery",
+      "title": "Debit or credit on delivery",
+      "details": "",
+      "kind": "on-delivery"
+    },
+    {
+      "id": "e-transfer",
+      "title": "Interac e-Transfer",
+      "details": "Send an Interac e-Transfer after we confirm your order. The address and reference number arrive in this chat.",
+      "kind": "e-transfer"
+    }
+  ],
+  "regulated": {
+    "kind": "vaping",
+    "country": "CA",
+    "province": "ON",
+    "sellerLegalName": "Demo seller — replace with the legal name",
+    "businessNumber": "",
+    "sellerAddress": "",
+    "supportEmail": "",
+    "specialtyVapeStore": false,
+    "phuConfirmedOnlineFlavours": false,
+    "shipProvinces": [
+      "ON"
+    ],
+    "flags": {
+      "checkout": false,
+      "delivery": false,
+      "onlinePayment": false
+    }
+  }
+}

@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>Демо-иллюстрации «Зерно»</title>
+  <!-- Служебная страница генератора: tools/make-demo-photos.mjs открывает её в headless Chrome
+       и по очереди вызывает renderScene(имя). Можно открыть и вручную: demo-photos.html#cover -->
+  <style>
+    html, body { margin: 0; padding: 0; background: #1d1b19; }
+    #stage { position: absolute; left: 0; top: 0; overflow: hidden; }
+    #stage svg { display: block; }
+    .sheet { display: grid; gap: 14px; padding: 14px; background: #1d1b19; font: 13px 'Segoe UI', Arial, sans-serif; color: #d8d2c8; }
+    .sheet figure { margin: 0; }
+    .sheet img { display: block; background: #000; object-fit: contain; }
+    .sheet figcaption { padding: 4px 2px 0; }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="demo-photos.js"></script>
+</body>
+</html>

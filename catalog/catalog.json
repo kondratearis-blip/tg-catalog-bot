@@ -1,0 +1,87 @@
+{
+  "cover": "photos/cover.jpg",
+  "categories": [
+    { "id": "coffee", "title": "Кофе в зёрнах", "emoji": "☕", "photo": "photos/cat-coffee.jpg", "description": "Свежая обжарка каждую неделю" },
+    { "id": "tea", "title": "Чай", "emoji": "🍵", "photo": "photos/cat-tea.jpg", "description": "Листовой чай и горные сборы" },
+    { "id": "sweets", "title": "Сладости", "emoji": "🍫", "photo": "photos/cat-sweets.jpg", "description": "К кофе и чаю" },
+    { "id": "gear", "title": "Посуда и аксессуары", "emoji": "🍽", "photo": "photos/cat-gear.jpg", "description": "Всё, чтобы варить дома" },
+    { "id": "gifts", "title": "Подарочные наборы", "emoji": "🎁", "photo": "photos/cat-gifts.jpg", "description": "Красиво упакуем и подпишем" }
+  ],
+  "products": [
+    {
+      "id": "coffee-ethiopia", "category": "coffee", "title": "Эфиопия Иргачефф", "photo": "photos/coffee-ethiopia.jpg", "available": true,
+      "description": "Светлая обжарка. В чашке — жасмин, бергамот и лимонная цедра, яркая кислотность и чайное послевкусие. Лучше всего раскрывается в воронке и аэропрессе.",
+      "variants": [ { "id": "250", "title": "250 г", "price": 950 }, { "id": "1kg", "title": "1 кг", "price": 3400 } ]
+    },
+    {
+      "id": "coffee-colombia", "category": "coffee", "title": "Колумбия Супремо", "photo": "photos/coffee-colombia.jpg", "available": true,
+      "description": "Средняя обжарка. Молочный шоколад, лесной орех и карамель — сбалансированный кофе на каждый день: хорош и в турке, и в кофемашине.",
+      "variants": [ { "id": "250", "title": "250 г", "price": 850 }, { "id": "1kg", "title": "1 кг", "price": 3000 } ]
+    },
+    {
+      "id": "coffee-brazil", "category": "coffee", "title": "Бразилия Сантос", "photo": "photos/coffee-brazil.jpg", "available": true,
+      "description": "Средне-тёмная обжарка и низкая кислотность. Какао, арахис и сладость тростникового сахара. Отличная основа для капучино.",
+      "variants": [ { "id": "250", "title": "250 г", "price": 750 }, { "id": "1kg", "title": "1 кг", "price": 2600 } ]
+    },
+    {
+      "id": "coffee-espresso", "category": "coffee", "title": "Эспрессо-смесь «Утро»", "photo": "photos/coffee-espresso.jpg", "available": true,
+      "description": "Бразилия и Эфиопия в пропорции 70/30. Плотное тело, тёмный шоколад и ягодная нотка. Собрана для эспрессо и напитков с молоком.",
+      "variants": [ { "id": "250", "title": "250 г", "price": 800 }, { "id": "1kg", "title": "1 кг", "price": 2800 } ]
+    },
+    {
+      "id": "tea-sencha", "category": "tea", "title": "Сенча", "photo": "photos/tea-sencha.jpg", "available": true,
+      "description": "Японский зелёный чай с травянистым, чуть морским вкусом. Заваривайте при 70–80 °C 1–2 минуты — горчить не будет.",
+      "variants": [ { "id": "100", "title": "100 г", "price": 650 } ]
+    },
+    {
+      "id": "tea-assam", "category": "tea", "title": "Ассам", "photo": "photos/tea-assam.jpg", "available": true,
+      "description": "Крепкий индийский чёрный чай с солодовыми нотами. Хорош с молоком и на завтрак.",
+      "variants": [ { "id": "100", "title": "100 г", "price": 450 }, { "id": "250", "title": "250 г", "price": 990 } ]
+    },
+    {
+      "id": "tea-mountain", "category": "tea", "title": "Горный сбор", "photo": "photos/tea-mountain.jpg", "available": true,
+      "description": "Чабрец, душица, шиповник и иван-чай с предгорий Иссык-Куля. Без кофеина — можно пить вечером.",
+      "variants": [ { "id": "50", "title": "50 г", "price": 350 }, { "id": "100", "title": "100 г", "price": 650 } ]
+    },
+    {
+      "id": "sweets-brownie", "category": "sweets", "title": "Брауни с грецким орехом", "photo": "photos/sweets-brownie.jpg", "available": true,
+      "description": "Влажный шоколадный брауни на бельгийском шоколаде. Печём каждое утро.",
+      "variants": [ { "id": "1", "title": "1 шт.", "price": 180 }, { "id": "4", "title": "Набор 4 шт.", "price": 650 } ]
+    },
+    {
+      "id": "sweets-almond", "category": "sweets", "title": "Миндальное печенье", "photo": "photos/sweets-almond.jpg", "available": true,
+      "description": "Хрустящее снаружи, мягкое внутри. Без пшеничной муки — только миндаль, белок и сахар.",
+      "variants": [ { "id": "200", "title": "200 г", "price": 320 } ]
+    },
+    {
+      "id": "sweets-honey", "category": "sweets", "title": "Эспарцетовый мёд", "photo": "photos/sweets-honey.jpg", "available": false,
+      "description": "Белый кремовый мёд из Кочкорской долины. Нежный вкус без горчинки.",
+      "variants": [ { "id": "450", "title": "450 г", "price": 550 } ]
+    },
+    {
+      "id": "gear-dripper", "category": "gear", "title": "Воронка-пуровер", "photo": "photos/gear-dripper.jpg", "available": true,
+      "description": "Керамическая воронка на 1–2 чашки. Держит температуру, подходит под бумажные фильтры размера 02.",
+      "variants": [ { "id": "1", "title": "1 шт.", "price": 1450 } ]
+    },
+    {
+      "id": "gear-mug", "category": "gear", "title": "Кружка «Зерно»", "photo": "photos/gear-mug.jpg", "available": true,
+      "description": "Керамика ручной работы, 350 мл. Можно в посудомойку и микроволновку.",
+      "variants": [ { "id": "1", "title": "1 шт.", "price": 600 } ]
+    },
+    {
+      "id": "gear-grinder", "category": "gear", "title": "Ручная кофемолка", "photo": "photos/gear-grinder.jpg", "available": true,
+      "description": "Стальные жернова и 18 ступеней помола — от эспрессо до френч-пресса.",
+      "variants": [ { "id": "1", "title": "1 шт.", "price": 2900 } ]
+    },
+    {
+      "id": "gift-three", "category": "gifts", "title": "Набор «Три страны»", "photo": "photos/gift-three.jpg", "available": true,
+      "description": "Эфиопия, Колумбия и Бразилия по 100 г в подарочной коробке с открыткой. Текст поздравления напишите в комментарии к заказу.",
+      "variants": [ { "id": "1", "title": "1 набор", "price": 1900 } ]
+    },
+    {
+      "id": "gift-tea", "category": "gifts", "title": "Набор «Чайная церемония»", "photo": "photos/gift-tea.jpg", "available": true,
+      "description": "Глиняный чайник на 400 мл, две пиалы и 100 г горного сбора. В коробке, готов к подарку.",
+      "variants": [ { "id": "1", "title": "1 набор", "price": 2400 } ]
+    }
+  ]
+}

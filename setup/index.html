@@ -1,0 +1,778 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Настройка бота-каталога</title>
+<meta name="description" content="Настройка Telegram-бота-каталога: подключение, магазин, каталог с фото и заказы.">
+<link rel="icon" href="/avatar.png">
+<style>
+  :root {
+    --bg: #f6f3ee;
+    --card: #ffffff;
+    --line: #e6dfd4;
+    --text: #23201b;
+    --muted: #6d655a;
+    --accent: #8a4b1f;
+    --accent-text: #ffffff;
+    --soft: #f1e8dc;
+    --ok: #2f7d4f;
+    --warn: #a15c00;
+    --bad: #b3261e;
+    --shadow: 0 1px 2px #0000000d, 0 6px 24px #0000000a;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #15130f; --card: #1f1c17; --line: #36312a; --text: #f2ede6; --muted: #a79e91;
+      --accent: #d08a52; --accent-text: #1b120a; --soft: #2a251e; --ok: #5cc28a; --warn: #e3a24a; --bad: #ff8a80;
+      --shadow: 0 1px 2px #0006; color-scheme: dark;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif; }
+  button, input, textarea, select { font: inherit; color: inherit; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  a { color: var(--accent); }
+
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 0 20px 80px; }
+  .wrap > section, .catalog > * { min-width: 0; }
+  header.top { display: flex; align-items: center; gap: 14px; padding: 22px 0 14px; flex-wrap: wrap; }
+  header.top img { width: 44px; height: 44px; border-radius: 50%; }
+  header.top h1 { margin: 0; font-size: 22px; }
+  header.top .sub { color: var(--muted); font-size: 14px; }
+  header.top .grow { flex: 1 1 200px; }
+  .status-pill { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); font-size: 14px; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--muted); }
+  .dot.ok { background: var(--ok); } .dot.warn { background: var(--warn); } .dot.bad { background: var(--bad); }
+
+  nav.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 20px; overflow-x: auto; }
+  nav.tabs button { border: 0; background: none; padding: 10px 14px; cursor: pointer; color: var(--muted); border-bottom: 2px solid transparent; white-space: nowrap; }
+  nav.tabs button[aria-selected="true"] { color: var(--text); border-color: var(--accent); font-weight: 600; }
+
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 20px; box-shadow: var(--shadow); margin-bottom: 16px; }
+  .card h2 { margin: 0 0 6px; font-size: 18px; }
+  .card h3 { margin: 18px 0 8px; font-size: 15px; }
+  .hint { color: var(--muted); font-size: 14px; margin: 0 0 12px; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  label.field { display: flex; flex-direction: column; gap: 5px; font-size: 14px; color: var(--muted); }
+  label.field span.count { align-self: flex-end; font-size: 12px; }
+  input[type="text"], input[type="number"], input[type="password"], input[type="url"], textarea, select {
+    width: 100%; padding: 9px 11px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--text);
+  }
+  textarea { resize: vertical; min-height: 84px; }
+  .check { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; cursor: pointer; }
+  .check input { width: 18px; height: 18px; accent-color: var(--accent); }
+
+  .button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 16px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); cursor: pointer; text-decoration: none; color: var(--text); white-space: nowrap; }
+  .button:hover { background: var(--soft); }
+  .button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-text); font-weight: 600; }
+  .button.primary:hover { filter: brightness(1.08); }
+  .button.danger { color: var(--bad); }
+  .button.small { padding: 5px 10px; font-size: 13px; border-radius: 8px; }
+  .button:disabled { opacity: .5; cursor: default; }
+  .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .message { margin-top: 10px; font-size: 14px; }
+  .message.ok { color: var(--ok); } .message.bad { color: var(--bad); }
+  ul.errors { margin: 10px 0 0; padding-left: 18px; color: var(--bad); font-size: 14px; }
+
+  ol.steps { margin: 0; padding-left: 20px; }
+  ol.steps li { margin-bottom: 10px; }
+  code.copy { background: var(--soft); padding: 2px 6px; border-radius: 6px; font-family: Consolas, monospace; font-size: 13px; word-break: break-all; }
+
+  .list-editor .item { display: grid; gap: 10px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; margin-bottom: 10px; }
+  .list-editor .item .head { display: flex; justify-content: space-between; align-items: center; color: var(--muted); font-size: 13px; }
+
+  /* Каталог */
+  .catalog { display: grid; grid-template-columns: 280px 1fr; gap: 16px; align-items: start; }
+  .categories { padding: 10px; }
+  .categories .cat { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; border: 0; background: none; padding: 9px 10px; border-radius: 10px; cursor: pointer; }
+  .categories .cat:hover { background: var(--soft); }
+  .categories .cat[aria-current="true"] { background: var(--soft); font-weight: 600; }
+  .categories .cat .title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .categories .cat .num { color: var(--muted); font-size: 13px; }
+  .photo-field { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  .thumb { width: 120px; aspect-ratio: 4 / 3; border-radius: 10px; object-fit: cover; background: var(--soft); border: 1px solid var(--line); display: grid; place-items: center; color: var(--muted); font-size: 12px; overflow: hidden; }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; }
+  .products { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; }
+  .product { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--card); display: flex; flex-direction: column; }
+  .product .pic { aspect-ratio: 4 / 3; background: var(--soft); }
+  .product .pic img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .product .info { padding: 10px 12px; display: grid; gap: 4px; flex: 1; }
+  .product .name { font-weight: 600; line-height: 1.3; }
+  .product .price { color: var(--muted); font-size: 14px; }
+  .product .off { color: var(--bad); font-size: 13px; }
+  .product .actions { display: flex; gap: 6px; padding: 0 12px 12px; flex-wrap: wrap; }
+  .variants { display: grid; gap: 8px; }
+  .variants .variant { display: grid; grid-template-columns: 1fr 140px auto; gap: 8px; align-items: center; }
+  dialog { border: 0; border-radius: 18px; padding: 0; width: min(640px, calc(100vw - 24px)); background: var(--card); color: var(--text); box-shadow: 0 20px 60px #0005; }
+  dialog::backdrop { background: #0007; }
+  dialog form { padding: 20px; display: grid; gap: 14px; max-height: calc(100vh - 40px); overflow-y: auto; }
+  dialog h2 { margin: 0; font-size: 18px; }
+  .savebar { position: sticky; bottom: 12px; display: none; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; background: var(--text); color: var(--bg); padding: 12px 16px; border-radius: 14px; box-shadow: 0 10px 30px #0004; margin-top: 16px; }
+  .savebar.show { display: flex; }
+  .savebar .button { border-color: transparent; }
+
+  /* Заказы */
+  .span-2 { grid-column: span 2; }
+  .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 16px; }
+  .tile { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+  .tile .value { font-size: 22px; font-weight: 700; }
+  .tile .label { color: var(--muted); font-size: 13px; }
+  .order { border-top: 1px solid var(--line); padding: 14px 0; display: grid; gap: 6px; }
+  .order:first-child { border-top: 0; }
+  .order .line1 { display: flex; gap: 10px; flex-wrap: wrap; align-items: baseline; }
+  .order .num { font-weight: 700; }
+  .order .meta { color: var(--muted); font-size: 14px; }
+  .badge { font-size: 12px; padding: 2px 8px; border-radius: 999px; background: var(--soft); }
+  .empty { color: var(--muted); padding: 20px 0; text-align: center; }
+
+  @media (max-width: 820px) {
+    .catalog { grid-template-columns: 1fr; }
+    .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    .span-2 { grid-column: auto; }
+    .tiles { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 480px) {
+    .wrap { padding: 0 14px 80px; }
+    nav.tabs button { padding: 10px 8px; font-size: 14px; }
+    .variants .variant { grid-template-columns: 1fr 100px auto; }
+    .tiles { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <img src="/avatar.png" alt="" onerror="this.remove()">
+    <div class="grow">
+      <h1 id="shop-title">Бот-каталог</h1>
+      <div class="sub">Настройка Telegram-магазина · страница открыта только на этом компьютере</div>
+    </div>
+    <div class="status-pill" id="status-pill"><span class="dot"></span><span>Проверяю…</span></div>
+    <a class="button primary" href="/emulator">Эмулятор</a>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="Разделы настройки">
+    <button type="button" role="tab" id="tab-connect" data-tab="connect" aria-controls="panel-connect" aria-selected="true">Подключение</button>
+    <button type="button" role="tab" id="tab-shop" data-tab="shop" aria-controls="panel-shop" aria-selected="false" tabindex="-1">Магазин</button>
+    <button type="button" role="tab" id="tab-catalog" data-tab="catalog" aria-controls="panel-catalog" aria-selected="false" tabindex="-1">Каталог</button>
+    <button type="button" role="tab" id="tab-orders" data-tab="orders" aria-controls="panel-orders" aria-selected="false" tabindex="-1">Заказы</button>
+  </nav>
+
+  <!-- Подключение -->
+  <section data-panel="connect" id="panel-connect" role="tabpanel" aria-labelledby="tab-connect">
+    <div class="card">
+      <h2>1. Токен бота</h2>
+      <ol class="steps">
+        <li>Откройте в Telegram <a href="https://t.me/BotFather" target="_blank" rel="noopener noreferrer">@BotFather</a> и отправьте <code class="copy">/newbot</code>.</li>
+        <li>Придумайте имя (его потом заменит название магазина) и адрес, который заканчивается на <code class="copy">bot</code>.</li>
+        <li>Скопируйте токен вида <code class="copy">1234567890:AAH…</code> и вставьте сюда.</li>
+      </ol>
+      <form class="row" id="token-form" autocomplete="off">
+        <input type="password" id="token" placeholder="Токен из @BotFather" aria-label="Токен бота" style="flex:1 1 280px">
+        <button class="button primary" type="submit">Сохранить</button>
+      </form>
+      <div class="message" id="token-message" role="status"></div>
+    </div>
+
+    <div class="card">
+      <h2>2. Владелец магазина</h2>
+      <p class="hint">Владельцу приходят заказы с кнопками статусов, ему доступна команда /admin и кнопка «Снять с продажи» в карточке товара.</p>
+      <div id="owner-box"></div>
+    </div>
+
+    <div class="card">
+      <h2>3. Аватарка</h2>
+      <p class="hint">Аватарку бота Telegram разрешает ставить только через @BotFather: <code class="copy">/setuserpic</code> → выберите бота → пришлите картинку. Имя, описание и меню команд бот выставит сам из вкладки «Магазин».</p>
+      <a class="button" href="/avatar.png" download="avatar.png">Скачать аватарку демо-магазина</a>
+    </div>
+
+    <div class="card">
+      <h2>Остановить бота</h2>
+      <p class="hint">Бот работает, пока включён этот компьютер. Запустить снова — <code class="copy">start-bot.cmd</code>.</p>
+      <button class="button danger" type="button" id="stop">Остановить бота</button>
+    </div>
+  </section>
+
+  <!-- Магазин -->
+  <section data-panel="shop" id="panel-shop" role="tabpanel" aria-labelledby="tab-shop" hidden>
+    <form id="shop-form">
+      <div class="card">
+        <h2>О магазине</h2>
+        <div class="grid-2">
+          <label class="field">Название<input type="text" name="name" maxlength="64" required></label>
+          <label class="field">Короткая подпись<input type="text" name="tagline" maxlength="80" placeholder="кофе · чай · сладости"></label>
+        </div>
+        <h3>Приветствие</h3>
+        <label class="field">Первое сообщение покупателю<textarea name="greeting" maxlength="1000" rows="4"></textarea></label>
+        <h3>Описание</h3>
+        <label class="field">Для «О магазине» и профиля бота<textarea name="about" maxlength="1000" rows="4"></textarea></label>
+        <div class="grid-3" style="margin-top:14px">
+          <label class="field">Адрес<input type="text" name="address" maxlength="200"></label>
+          <label class="field">Часы работы<input type="text" name="hours" maxlength="100"></label>
+          <label class="field">Телефон<input type="text" name="phone" maxlength="30"></label>
+          <label class="field">Ник менеджера в Telegram<input type="text" name="managerUsername" maxlength="33" placeholder="без @"></label>
+          <label class="field">Валюта<input type="text" name="currency" maxlength="8"></label>
+          <label class="field">Минимальная сумма заказа<input type="number" name="minOrder" min="0" step="1"></label>
+        </div>
+      </div>
+
+      <div class="card list-editor">
+        <h2>Как получить заказ</h2>
+        <p class="hint">Если способ один — покупатель этот шаг не увидит. «Бесплатно от» — 0, если бесплатной доставки нет.</p>
+        <div id="delivery-list"></div>
+        <button class="button small" type="button" id="add-delivery">+ Способ получения</button>
+      </div>
+
+      <div class="card list-editor">
+        <h2>Оплата</h2>
+        <p class="hint">«Подробности» покупатель увидит после оформления — например, как перевести деньги.</p>
+        <div id="payment-list"></div>
+        <button class="button small" type="button" id="add-payment">+ Способ оплаты</button>
+      </div>
+
+      <div class="card list-editor">
+        <h2>Ссылки</h2>
+        <p class="hint">Instagram, сайт, 2ГИС — кнопками в «О магазине».</p>
+        <div id="links-list"></div>
+        <button class="button small" type="button" id="add-link">+ Ссылка</button>
+      </div>
+
+      <div class="row">
+        <button class="button primary" type="submit">Сохранить магазин</button>
+        <span class="message" id="shop-message" role="status"></span>
+      </div>
+      <ul class="errors" id="shop-errors"></ul>
+    </form>
+  </section>
+
+  <!-- Каталог -->
+  <section data-panel="catalog" id="panel-catalog" role="tabpanel" aria-labelledby="tab-catalog" hidden>
+    <div class="card">
+      <h2>Обложка каталога</h2>
+      <p class="hint">Показывается на главном экране каталога и в корзине. Лучше горизонтальная 4:3, например 1200 × 900.</p>
+      <div class="photo-field" id="cover-field"></div>
+    </div>
+    <div class="catalog">
+      <div class="card categories">
+        <div id="category-list"></div>
+        <button class="button small" type="button" id="add-category" style="margin:8px 10px">+ Раздел</button>
+      </div>
+      <div>
+        <div class="card" id="category-editor"></div>
+        <div class="row" style="margin-bottom:12px">
+          <h2 style="margin:0;font-size:18px;flex:1" id="products-title">Товары</h2>
+          <button class="button primary small" type="button" id="add-product">+ Товар</button>
+        </div>
+        <div class="products" id="product-list"></div>
+      </div>
+    </div>
+    <div class="savebar" id="savebar">
+      <span>Есть несохранённые изменения</span>
+      <div class="row">
+        <button class="button small" type="button" id="discard">Отменить</button>
+        <button class="button primary small" type="button" id="save-catalog">Сохранить каталог</button>
+      </div>
+    </div>
+    <div class="message" id="catalog-message" role="status"></div>
+    <ul class="errors" id="catalog-errors"></ul>
+  </section>
+
+  <!-- Заказы -->
+  <section data-panel="orders" id="panel-orders" role="tabpanel" aria-labelledby="tab-orders" hidden>
+    <div class="tiles" id="order-tiles"></div>
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
+        <h2>Последние заказы</h2>
+        <button class="button small" type="button" id="refresh-orders">Обновить</button>
+      </div>
+      <p class="hint">Статусы удобнее менять кнопками в Telegram — здесь то же самое. Покупатель получает уведомление о каждом статусе.</p>
+      <div id="order-list"></div>
+      <div class="message" id="orders-message" role="status"></div>
+    </div>
+  </section>
+</div>
+
+<dialog id="product-dialog" aria-labelledby="product-dialog-title">
+  <form method="dialog" id="product-form">
+    <h2 id="product-dialog-title">Товар</h2>
+    <label class="field">Название<input type="text" name="title" maxlength="64" required></label>
+    <label class="field">Описание<textarea name="description" maxlength="700" rows="4"></textarea><span class="count" id="description-count"></span></label>
+    <div>
+      <div class="hint" style="margin-bottom:6px">Фото (лучше 4:3)</div>
+      <div class="photo-field" id="product-photo"></div>
+    </div>
+    <div>
+      <div class="hint" style="margin-bottom:6px">Варианты и цены — например, 250 г и 1 кг. Если вариант один, назовите его «1 шт.»</div>
+      <div class="variants" id="variant-list"></div>
+      <button class="button small" type="button" id="add-variant" style="margin-top:8px">+ Вариант</button>
+    </div>
+    <div class="grid-2">
+      <label class="field">Раздел<select name="category" id="product-category"></select></label>
+      <label class="check" style="align-self:end;padding-bottom:8px"><input type="checkbox" name="available"> В наличии</label>
+    </div>
+    <div class="row" style="justify-content:space-between">
+      <div class="row">
+        <button class="button small" type="button" id="move-up" title="Выше в списке">↑</button>
+        <button class="button small" type="button" id="move-down" title="Ниже в списке">↓</button>
+        <button class="button small danger" type="button" id="delete-product">Удалить</button>
+      </div>
+      <div class="row">
+        <button class="button" value="cancel" formnovalidate>Закрыть</button>
+        <button class="button primary" value="apply" id="apply-product">Готово</button>
+      </div>
+    </div>
+  </form>
+</dialog>
+
+<script>
+(() => {
+  // --- Общие помощники ---
+  const $ = (selector, root = document) => root.querySelector(selector);
+  function h(tag, attributes = {}, ...children) {
+    const element = document.createElement(tag);
+    for (const [key, value] of Object.entries(attributes)) {
+      if (value === undefined || value === null || value === false) continue;
+      if (key.startsWith('on')) element.addEventListener(key.slice(2), value);
+      else if (key === 'text') element.textContent = value;
+      else if (key in element && key !== 'list') element[key] = value;
+      else element.setAttribute(key, value === true ? '' : value);
+    }
+    for (const child of children.flat()) if (child !== null && child !== undefined && child !== false) element.append(child);
+    return element;
+  }
+  async function api(path, body) {
+    const options = body === undefined ? {} : { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) };
+    const response = await fetch(path, options);
+    return response.json();
+  }
+  // Валюты с копейками (CAD, USD, EUR) хранятся в центах: 1499 → $14.99
+  const centsCurrencies = { CAD: '$', USD: '$', EUR: '€' };
+  const priceScale = () => (centsCurrencies[shop?.currency] ? 100 : 1);
+  const money = (value, currency) => (centsCurrencies[currency]
+    ? `${centsCurrencies[currency]}${(Math.round(value || 0) / 100).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',')}`
+    : `${String(Math.round(value || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ')} ${currency}`);
+  const translit = { а: 'a', б: 'b', в: 'v', г: 'g', д: 'd', е: 'e', ё: 'e', ж: 'zh', з: 'z', и: 'i', й: 'y', к: 'k', л: 'l', м: 'm', н: 'n', о: 'o', п: 'p', р: 'r', с: 's', т: 't', у: 'u', ф: 'f', х: 'h', ц: 'c', ч: 'ch', ш: 'sh', щ: 'sch', ъ: '', ы: 'y', ь: '', э: 'e', ю: 'yu', я: 'ya', ң: 'n', ө: 'o', ү: 'u' };
+  function slug(text, taken, fallback) {
+    let base = String(text || '').toLowerCase().split('').map((c) => translit[c] ?? c).join('').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 20) || fallback;
+    let id = base;
+    for (let index = 2; taken.has(id); index += 1) id = `${base}-${index}`.slice(0, 24);
+    return id;
+  }
+  function showMessage(element, text, ok) {
+    element.textContent = text || '';
+    element.className = `message ${ok ? 'ok' : 'bad'}`;
+  }
+  function showErrors(list, errors) {
+    list.replaceChildren(...(errors || []).map((error) => h('li', { text: error })));
+  }
+  const photoSrc = (path) => (!path ? null : /^https:\/\//i.test(path) ? path : `/${path}`);
+
+  // --- Вкладки ---
+  const tabs = document.querySelectorAll('[data-tab]');
+  function openTab(name) {
+    for (const tab of tabs) {
+      tab.setAttribute('aria-selected', String(tab.dataset.tab === name));
+      tab.tabIndex = tab.dataset.tab === name ? 0 : -1;
+    }
+    for (const panel of document.querySelectorAll('[data-panel]')) panel.hidden = panel.dataset.panel !== name;
+    if (name === 'orders') loadOrders();
+    try { localStorage.setItem('setup-tab', name); } catch {}
+  }
+  for (const tab of tabs) tab.addEventListener('click', () => openTab(tab.dataset.tab));
+  // Стрелки влево/вправо переключают вкладки, как в обычных вкладках
+  $('nav.tabs').addEventListener('keydown', (event) => {
+    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+    const list = [...tabs];
+    const current = list.findIndex((tab) => tab.getAttribute('aria-selected') === 'true');
+    const next = event.key === 'Home' ? 0 : event.key === 'End' ? list.length - 1 : (current + (event.key === 'ArrowRight' ? 1 : -1) + list.length) % list.length;
+    openTab(list[next].dataset.tab);
+    list[next].focus();
+    event.preventDefault();
+  });
+
+  // --- Подключение ---
+  let status = null;
+  function renderStatus() {
+    const pill = $('#status-pill');
+    let tone = 'warn';
+    let text = 'Нужен токен бота';
+    if (status.botRunning) { tone = 'ok'; text = `Бот работает · @${status.botUsername}`; }
+    else if (status.botError) { tone = 'bad'; text = status.botError; }
+    else if (status.botTokenSet) { text = 'Подключаюсь к Telegram…'; }
+    pill.replaceChildren(h('span', { className: `dot ${tone}` }), h('span', { text }));
+    $('#shop-title').textContent = status.shopName || 'Бот-каталог';
+    document.title = `Настройка · ${status.shopName || 'бот-каталог'}`;
+    $('#token').placeholder = status.botTokenSet ? 'Токен сохранён — вставьте новый, чтобы заменить' : 'Токен из @BotFather';
+
+    const box = $('#owner-box');
+    const ownerKey = JSON.stringify([status.ownerLinked, status.ownerName, status.botRunning, status.pairingLink]);
+    if (box.dataset.key === ownerKey) return;
+    box.dataset.key = ownerKey;
+    if (status.ownerLinked) {
+      box.replaceChildren(h('p', { text: `✅ Владелец привязан: ${status.ownerName}.` }), h('button', { className: 'button small', type: 'button', text: 'Привязать другого владельца', onclick: newPairing }));
+    } else if (!status.botRunning) {
+      box.replaceChildren(h('p', { className: 'hint', text: 'Сначала сохраните токен — потом здесь появится ссылка для привязки.' }));
+    } else {
+      box.replaceChildren(
+        h('p', { text: 'Откройте ссылку в Telegram на своём телефоне и нажмите «Запустить» — бот запомнит вас как владельца.' }),
+        h('div', { className: 'row' },
+          status.pairingLink ? h('a', { className: 'button primary', href: status.pairingLink, target: '_blank', rel: 'noopener noreferrer', text: 'Открыть бота и стать владельцем' }) : null,
+          h('button', { className: 'button small', type: 'button', text: 'Новая ссылка', onclick: newPairing })),
+        status.pairingCommand ? h('p', { className: 'hint', style: 'margin-top:10px' }, 'Или отправьте боту команду: ', h('code', { className: 'copy', text: status.pairingCommand })) : null,
+      );
+    }
+  }
+  async function refreshStatus() {
+    try { status = await api('/api/status'); renderStatus(); } catch { /* бот перезапускается */ }
+  }
+  async function newPairing() {
+    const result = await api('/api/pairing', {});
+    status = result.status; renderStatus();
+  }
+  $('#token-form').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const input = $('#token');
+    const result = await api('/api/settings', { botToken: input.value });
+    showMessage($('#token-message'), result.message, result.ok);
+    if (result.ok) input.value = '';
+    status = result.status; renderStatus();
+  });
+  $('#stop').addEventListener('click', async () => {
+    if (!confirm('Остановить бота? Покупатели не смогут оформлять заказы, пока вы снова не запустите start-bot.cmd.')) return;
+    await api('/api/stop', {});
+    $('#status-pill').replaceChildren(h('span', { className: 'dot bad' }), h('span', { text: 'Бот остановлен' }));
+  });
+
+  // --- Магазин ---
+  let shop = null;
+  const shopForm = $('#shop-form');
+  function listEditor(container, items, fields, max) {
+    container.replaceChildren(...items.map((item, index) => h('div', { className: 'item' },
+      h('div', { className: 'head' }, h('span', { text: `№${index + 1}` }),
+        h('button', { className: 'button small danger', type: 'button', text: 'Удалить', onclick: () => { items.splice(index, 1); listEditor(container, items, fields, max); } })),
+      h('div', { className: fields.length > 2 ? 'grid-2' : 'grid-2' }, ...fields.map((field) => {
+        if (field.type === 'checkbox') {
+          return h('label', { className: 'check' }, h('input', { type: 'checkbox', checked: Boolean(item[field.key]), onchange: (event) => { item[field.key] = event.target.checked; } }), field.label);
+        }
+        return h('label', { className: 'field' }, field.label, h('input', {
+          type: field.type || 'text', value: item[field.key] ?? '', maxLength: field.max || 200, min: field.type === 'number' ? 0 : undefined, step: field.type === 'number' ? 1 : undefined, placeholder: field.placeholder,
+          oninput: (event) => { item[field.key] = field.type === 'number' ? Number(event.target.value) : event.target.value; },
+        }));
+      })))));
+  }
+  const deliveryFields = [
+    { key: 'title', label: 'Название', max: 40, placeholder: 'Доставка по городу' },
+    { key: 'note', label: 'Пояснение', max: 120, placeholder: 'Привезём за 1–3 часа' },
+    { key: 'price', label: 'Цена', type: 'number' },
+    { key: 'freeFrom', label: 'Бесплатно от', type: 'number' },
+    { key: 'needsAddress', label: 'Спрашивать адрес', type: 'checkbox' },
+  ];
+  const paymentFields = [
+    { key: 'title', label: 'Название', max: 60, placeholder: 'Наличными при получении' },
+    { key: 'details', label: 'Подробности', max: 200, placeholder: 'Реквизиты пришлём после подтверждения' },
+  ];
+  const linkFields = [
+    { key: 'title', label: 'Надпись на кнопке', max: 30, placeholder: 'Instagram' },
+    { key: 'url', label: 'Адрес', max: 500, placeholder: 'https://…', type: 'url' },
+  ];
+  function renderShop() {
+    for (const key of ['name', 'tagline', 'greeting', 'about', 'address', 'hours', 'phone', 'managerUsername', 'currency', 'minOrder']) {
+      shopForm.elements[key].value = shop[key] ?? '';
+    }
+    listEditor($('#delivery-list'), shop.delivery, deliveryFields, 5);
+    listEditor($('#payment-list'), shop.payment, paymentFields, 5);
+    listEditor($('#links-list'), shop.links, linkFields, 5);
+  }
+  async function loadShop() {
+    const result = await api('/api/shop');
+    shop = result.shop;
+    renderShop();
+  }
+  const addTo = (listName, container, fields, template) => () => {
+    if (shop[listName].length >= 5) return;
+    shop[listName].push(structuredClone(template));
+    listEditor(container, shop[listName], fields, 5);
+  };
+  $('#add-delivery').addEventListener('click', addTo('delivery', $('#delivery-list'), deliveryFields, { title: '', note: '', price: 0, freeFrom: 0, needsAddress: true }));
+  $('#add-payment').addEventListener('click', addTo('payment', $('#payment-list'), paymentFields, { title: '', details: '' }));
+  $('#add-link').addEventListener('click', addTo('links', $('#links-list'), linkFields, { title: '', url: '' }));
+  shopForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const payload = { ...shop };
+    for (const key of ['name', 'tagline', 'greeting', 'about', 'address', 'hours', 'phone', 'managerUsername', 'currency']) payload[key] = shopForm.elements[key].value;
+    payload.minOrder = Number(shopForm.elements.minOrder.value || 0);
+    const result = await api('/api/shop', payload);
+    showMessage($('#shop-message'), result.message, result.ok);
+    showErrors($('#shop-errors'), result.errors);
+    if (result.ok) { shop = result.shop; renderShop(); refreshStatus(); }
+  });
+
+  // --- Каталог ---
+  let catalog = null;
+  let savedCatalog = '';
+  let catalogVersion = null;
+  let currentCategory = null;
+  let editingProduct = null;
+  let draftProduct = null;
+
+  const dirty = () => JSON.stringify(catalog) !== savedCatalog;
+  function markChanged() {
+    $('#savebar').classList.toggle('show', dirty());
+    renderCatalog();
+  }
+
+  async function uploadPhoto(file, name) {
+    if (!/^image\/(jpeg|png|webp)$/.test(file.type)) throw new Error('Нужна картинка JPG, PNG или WebP');
+    if (file.size > 5 * 1024 * 1024) throw new Error('Файл больше 5 МБ — уменьшите картинку');
+    const response = await fetch(`/api/photo?name=${encodeURIComponent(name || file.name)}`, { method: 'POST', headers: { 'content-type': file.type }, body: file });
+    const result = await response.json();
+    if (!result.ok) throw new Error(result.message || 'Не удалось загрузить фото');
+    return result.path;
+  }
+
+  // Поле фото: превью + «Загрузить» + «Убрать»
+  function photoField(container, getPath, setPath, nameHint) {
+    const render = () => {
+      const src = photoSrc(getPath());
+      const input = h('input', { type: 'file', accept: 'image/jpeg,image/png,image/webp', hidden: true });
+      const status = h('span', { className: 'hint', style: 'margin:0' });
+      input.addEventListener('change', async () => {
+        const file = input.files[0];
+        if (!file) return;
+        status.textContent = 'Загружаю…';
+        try { setPath(await uploadPhoto(file, nameHint())); render(); }
+        catch (error) { status.textContent = error.message; }
+      });
+      container.replaceChildren(
+        h('div', { className: 'thumb' }, src ? h('img', { src, alt: 'Превью фото', onerror: (event) => event.target.replaceWith('файл не найден') }) : 'нет фото'),
+        h('div', { className: 'row' },
+          h('button', { className: 'button small', type: 'button', text: src ? 'Заменить фото' : 'Загрузить фото', onclick: () => input.click() }),
+          src ? h('button', { className: 'button small danger', type: 'button', text: 'Убрать', onclick: () => { setPath(''); render(); } }) : null,
+          input, status),
+      );
+    };
+    render();
+  }
+
+  function priceLabel(product) {
+    const prices = product.variants.map((variant) => Number(variant.price) || 0);
+    if (!prices.length) return 'нет цены';
+    const min = Math.min(...prices);
+    const currency = shop?.currency || 'сом';
+    return prices.some((price) => price !== min) ? `от ${money(min, currency)}` : money(min, currency);
+  }
+
+  function renderCatalog() {
+    if (!catalog) return;
+    if (!catalog.categories.some((category) => category.id === currentCategory)) currentCategory = catalog.categories[0]?.id ?? null;
+
+    photoField($('#cover-field'), () => catalog.cover, (path) => { catalog.cover = path; markChanged(); }, () => 'cover');
+
+    $('#category-list').replaceChildren(...catalog.categories.map((category) => {
+      const count = catalog.products.filter((product) => product.category === category.id).length;
+      return h('button', {
+        className: 'cat', type: 'button', 'aria-current': String(category.id === currentCategory),
+        onclick: () => { currentCategory = category.id; renderCatalog(); },
+      }, h('span', { text: category.emoji || '•' }), h('span', { className: 'title', text: category.title || 'Без названия' }), h('span', { className: 'num', text: String(count) }));
+    }));
+
+    const editor = $('#category-editor');
+    const category = catalog.categories.find((item) => item.id === currentCategory);
+    if (!category) {
+      editor.replaceChildren(h('h2', { text: 'Разделов пока нет' }), h('p', { className: 'hint', text: 'Создайте первый раздел кнопкой «+ Раздел».' }));
+      $('#product-list').replaceChildren();
+      $('#add-product').disabled = true;
+      return;
+    }
+    $('#add-product').disabled = false;
+    const index = catalog.categories.indexOf(category);
+    const products = catalog.products.filter((product) => product.category === category.id);
+    const photoBox = h('div', { className: 'photo-field' });
+    editor.replaceChildren(
+      h('div', { className: 'grid-3' },
+        h('label', { className: 'field' }, 'Значок (эмодзи)', h('input', { type: 'text', value: category.emoji, maxLength: 8, onchange: (event) => { category.emoji = event.target.value.trim(); markChanged(); } })),
+        h('label', { className: 'field span-2' }, 'Название раздела', h('input', { type: 'text', value: category.title, maxLength: 40, onchange: (event) => { category.title = event.target.value; markChanged(); } }))),
+      h('label', { className: 'field', style: 'margin-top:12px' }, 'Подпись под названием', h('input', { type: 'text', value: category.description, maxLength: 200, onchange: (event) => { category.description = event.target.value; markChanged(); } })),
+      h('div', { className: 'hint', style: 'margin:12px 0 6px' }, 'Обложка раздела'),
+      photoBox,
+      h('div', { className: 'row', style: 'margin-top:14px' },
+        h('button', { className: 'button small', type: 'button', text: '↑ Выше', disabled: index === 0, onclick: () => { catalog.categories.splice(index - 1, 0, catalog.categories.splice(index, 1)[0]); markChanged(); } }),
+        h('button', { className: 'button small', type: 'button', text: '↓ Ниже', disabled: index === catalog.categories.length - 1, onclick: () => { catalog.categories.splice(index + 1, 0, catalog.categories.splice(index, 1)[0]); markChanged(); } }),
+        h('button', {
+          className: 'button small danger', type: 'button', text: 'Удалить раздел',
+          title: products.length ? 'Сначала перенесите или удалите товары раздела' : '',
+          disabled: products.length > 0,
+          onclick: () => { if (confirm(`Удалить раздел «${category.title}»?`)) { catalog.categories.splice(index, 1); markChanged(); } },
+        })),
+    );
+    photoField(photoBox, () => category.photo, (path) => { category.photo = path; markChanged(); }, () => `cat-${category.id}`);
+
+    $('#products-title').textContent = `Товары · ${products.length}`;
+    $('#product-list').replaceChildren(...(products.length ? products.map((product) => {
+      const src = photoSrc(product.photo);
+      return h('article', { className: 'product' },
+        h('div', { className: 'pic' }, src ? h('img', { src, alt: product.title, loading: 'lazy', onerror: (event) => event.target.remove() }) : null),
+        h('div', { className: 'info' },
+          h('div', { className: 'name', text: product.title || 'Без названия' }),
+          h('div', { className: 'price', text: priceLabel(product) }),
+          product.available === false ? h('div', { className: 'off', text: 'Нет в наличии' }) : null),
+        h('div', { className: 'actions' },
+          h('button', { className: 'button small', type: 'button', text: 'Изменить', onclick: () => openProduct(product) }),
+          h('button', {
+            className: 'button small', type: 'button', text: product.available === false ? 'Вернуть в продажу' : 'Снять с продажи',
+            onclick: () => { product.available = product.available === false; markChanged(); },
+          })));
+    }) : [h('p', { className: 'empty', text: 'В разделе пока нет товаров.' })]));
+  }
+
+  // Редактор товара в диалоге: правим копию, «Готово» переносит её в каталог
+  const dialog = $('#product-dialog');
+  const productForm = $('#product-form');
+  function renderVariants() {
+    $('#variant-list').replaceChildren(...draftProduct.variants.map((variant, index) => h('div', { className: 'variant' },
+      h('input', { type: 'text', value: variant.title, maxLength: 24, placeholder: '250 г', 'aria-label': 'Вариант', oninput: (event) => { variant.title = event.target.value; } }),
+      h('input', { type: 'number', value: variant.price / priceScale(), min: 0, step: 1 / priceScale(), placeholder: 'Цена', 'aria-label': 'Цена', oninput: (event) => { variant.price = Math.round(Number(event.target.value) * priceScale()); } }),
+      h('button', { className: 'button small danger', type: 'button', text: '✕', title: 'Удалить вариант', disabled: draftProduct.variants.length === 1, onclick: () => { draftProduct.variants.splice(index, 1); renderVariants(); } }))));
+    $('#add-variant').disabled = draftProduct.variants.length >= 6;
+  }
+  function openProduct(product) {
+    editingProduct = product;
+    draftProduct = structuredClone(product);
+    $('#product-dialog-title').textContent = product.title ? 'Товар' : 'Новый товар';
+    productForm.elements.title.value = draftProduct.title;
+    productForm.elements.description.value = draftProduct.description || '';
+    productForm.elements.available.checked = draftProduct.available !== false;
+    $('#product-category').replaceChildren(...catalog.categories.map((category) => h('option', { value: category.id, text: `${category.emoji || ''} ${category.title}`.trim(), selected: category.id === draftProduct.category })));
+    $('#description-count').textContent = `${draftProduct.description?.length || 0} / 700`;
+    photoField($('#product-photo'), () => draftProduct.photo, (path) => { draftProduct.photo = path; }, () => draftProduct.id || productForm.elements.title.value);
+    renderVariants();
+    dialog.showModal();
+  }
+  productForm.elements.description.addEventListener('input', (event) => { $('#description-count').textContent = `${event.target.value.length} / 700`; });
+  $('#add-variant').addEventListener('click', () => {
+    const taken = new Set(draftProduct.variants.map((variant) => variant.id));
+    let index = draftProduct.variants.length + 1;
+    while (taken.has(`v${index}`)) index += 1;
+    draftProduct.variants.push({ id: `v${index}`, title: '', price: 0 });
+    renderVariants();
+  });
+  function moveProduct(delta) {
+    const siblings = catalog.products.filter((product) => product.category === editingProduct.category);
+    const position = siblings.indexOf(editingProduct);
+    const target = siblings[position + delta];
+    if (!target) return;
+    const from = catalog.products.indexOf(editingProduct);
+    const to = catalog.products.indexOf(target);
+    [catalog.products[from], catalog.products[to]] = [catalog.products[to], catalog.products[from]];
+    markChanged();
+  }
+  $('#move-up').addEventListener('click', () => moveProduct(-1));
+  $('#move-down').addEventListener('click', () => moveProduct(1));
+  $('#delete-product').addEventListener('click', () => {
+    if (!catalog.products.includes(editingProduct)) { dialog.close(); return; }
+    if (!confirm(`Удалить «${editingProduct.title}» из каталога? Фото останется в папке photos.`)) return;
+    catalog.products.splice(catalog.products.indexOf(editingProduct), 1);
+    dialog.close();
+    markChanged();
+  });
+  productForm.addEventListener('submit', (event) => {
+    if (event.submitter?.value !== 'apply') return;
+    draftProduct.title = productForm.elements.title.value.trim();
+    draftProduct.description = productForm.elements.description.value.trim();
+    draftProduct.available = productForm.elements.available.checked;
+    draftProduct.category = productForm.elements.category.value;
+    draftProduct.variants = draftProduct.variants.filter((variant) => variant.title.trim() || variant.price);
+    if (!draftProduct.title || !draftProduct.variants.length) {
+      event.preventDefault();
+      alert('Нужны название и хотя бы один вариант с ценой.');
+      return;
+    }
+    if (!draftProduct.id) draftProduct.id = slug(draftProduct.title, new Set(catalog.products.map((product) => product.id)), 'item');
+    if (catalog.products.includes(editingProduct)) catalog.products[catalog.products.indexOf(editingProduct)] = draftProduct;
+    else catalog.products.push(draftProduct);
+    currentCategory = draftProduct.category;
+    markChanged();
+  });
+  $('#add-product').addEventListener('click', () => openProduct({ id: '', category: currentCategory, title: '', description: '', photo: '', available: true, variants: [{ id: '1', title: '1 шт.', price: 0 }] }));
+  $('#add-category').addEventListener('click', () => {
+    const title = prompt('Название нового раздела');
+    if (!title || !title.trim()) return;
+    const id = slug(title, new Set(catalog.categories.map((category) => category.id)), 'section');
+    catalog.categories.push({ id, title: title.trim().slice(0, 40), emoji: '', photo: '', description: '' });
+    currentCategory = id;
+    markChanged();
+  });
+  $('#discard').addEventListener('click', () => { catalog = JSON.parse(savedCatalog); markChanged(); showErrors($('#catalog-errors'), []); });
+  $('#save-catalog').addEventListener('click', async () => {
+    const result = await api('/api/catalog', { catalog, version: catalogVersion });
+    showMessage($('#catalog-message'), result.message, result.ok);
+    showErrors($('#catalog-errors'), result.errors);
+    if (result.ok) { catalog = result.catalog; catalogVersion = result.version; savedCatalog = JSON.stringify(catalog); markChanged(); refreshStatus(); }
+    if (result.conflict && confirm('Каталог изменили в другом месте (например, в Telegram). Загрузить свежую версию? Ваши несохранённые правки на странице пропадут.')) {
+      await loadCatalog();
+      markChanged();
+    }
+  });
+  async function loadCatalog() {
+    const result = await api('/api/catalog');
+    catalog = result.catalog;
+    catalogVersion = result.version;
+    savedCatalog = JSON.stringify(catalog);
+    renderCatalog();
+    if (result.errors?.length) showErrors($('#catalog-errors'), ['Файл catalog.json содержит ошибки, бот показывает прошлую рабочую версию:', ...result.errors]);
+  }
+  window.addEventListener('beforeunload', (event) => { if (catalog && dirty()) { event.preventDefault(); event.returnValue = ''; } });
+
+  // --- Заказы ---
+  const statusLabels = { new: '🆕 Новый', accepted: '✅ Принят', delivering: '🚚 Передан курьеру', ready: '📦 Готов к выдаче', done: '✔️ Выполнен', cancelled: '✖️ Отменён' };
+  const actionLabels = { accepted: 'Принять', delivering: 'Передан курьеру', ready: 'Готов к выдаче', done: 'Выполнен', cancelled: 'Отменить' };
+  function nextStatuses(order) {
+    if (order.status === 'new') return ['accepted', 'cancelled'];
+    if (order.status === 'accepted') return [order.delivery?.needsAddress ? 'delivering' : 'ready', 'cancelled'];
+    if (order.status === 'delivering' || order.status === 'ready') return ['done', 'cancelled'];
+    return [];
+  }
+  async function loadOrders() {
+    const result = await api('/api/orders');
+    const currency = shop?.currency || 'сом';
+    const tile = (value, label) => h('div', { className: 'tile' }, h('div', { className: 'value', text: value }), h('div', { className: 'label', text: label }));
+    $('#order-tiles').replaceChildren(
+      tile(`${result.stats.today.count} · ${money(result.stats.today.total, currency)}`, 'Сегодня'),
+      tile(`${result.stats.week.count} · ${money(result.stats.week.total, currency)}`, 'За 7 дней'),
+      tile(String(result.stats.active), 'В работе'));
+    const list = $('#order-list');
+    if (!result.orders.length) { list.replaceChildren(h('p', { className: 'empty', text: 'Заказов пока нет. Попробуйте оформить заказ в эмуляторе — там свои, тестовые заказы.' })); return; }
+    list.replaceChildren(...result.orders.map((order) => {
+      const date = new Date(order.createdAt).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+      const items = order.items.map((item) => `${item.title}${item.variantTitle ? `, ${item.variantTitle}` : ''} × ${item.quantity}`).join('; ');
+      const place = order.delivery?.needsAddress ? (order.address || 'геопозиция') : order.delivery?.title;
+      return h('div', { className: 'order' },
+        h('div', { className: 'line1' }, h('span', { className: 'num', text: `№${order.number}` }), h('span', { className: 'badge', text: statusLabels[order.status] || order.status }), h('span', { className: 'meta', text: `${date} · ${money(order.total, order.currency || currency)}` })),
+        h('div', { text: `${order.name} · ${order.phone}${place ? ` · ${place}` : ''}` }),
+        h('div', { className: 'meta', text: items }),
+        order.comment ? h('div', { className: 'meta', text: `💬 ${order.comment}` }) : null,
+        h('div', { className: 'row' }, ...nextStatuses(order).map((next) => h('button', {
+          className: `button small${next === 'cancelled' ? ' danger' : ''}`, type: 'button', text: actionLabels[next],
+          onclick: async () => {
+            const response = await api('/api/orders/status', { number: order.number, status: next });
+            showMessage($('#orders-message'), response.ok ? `Заказ №${order.number}: ${statusLabels[next]}` : response.message, response.ok);
+            loadOrders();
+          },
+        }))));
+    }));
+  }
+  $('#refresh-orders').addEventListener('click', loadOrders);
+
+  // --- Старт ---
+  let savedTab = 'connect';
+  try { savedTab = localStorage.getItem('setup-tab') || 'connect'; } catch {}
+  refreshStatus().then(() => { if (!status?.botTokenSet) savedTab = 'connect'; openTab(savedTab); });
+  setInterval(refreshStatus, 5000);
+  loadShop().then(loadCatalog);
+})();
+</script>
+</body>
+</html>

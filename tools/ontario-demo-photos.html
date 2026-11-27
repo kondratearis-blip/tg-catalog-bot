@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Демо-фото Northline (Онтарио)</title>
+  <!-- Служебная страница генератора: node tools/make-demo-photos.mjs --page tools/ontario-demo-photos.html
+       открывает её в headless Chrome и снимает каждую сцену. Вручную: ontario-demo-photos.html#cover -->
+  <style>
+    html, body { margin: 0; padding: 0; background: #20242a; }
+    #stage { position: absolute; left: 0; top: 0; overflow: hidden; }
+    #stage svg { display: block; }
+    .sheet { display: grid; gap: 14px; padding: 14px; background: #20242a; font: 13px 'Segoe UI', Arial, sans-serif; color: #d6dbe2; }
+    .sheet figure { margin: 0; }
+    .sheet img { display: block; background: #000; object-fit: contain; }
+    .sheet figcaption { padding: 4px 2px 0; }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="ontario-demo-photos.js"></script>
+</body>
+</html>

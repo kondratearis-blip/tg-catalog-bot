@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <!-- Магазин регулируемых товаров открывается только внутри Telegram после шлюза возраста — поисковикам он не нужен -->
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="description" content="Online store for adults: catalogue, cart and checkout inside Telegram." />
+    <link rel="icon" href="/app/favicon.svg" type="image/svg+xml" />
+    <title>Store</title>
+    <!-- SDK Telegram Mini Apps — раньше остальных скриптов (core.telegram.org/bots/webapps) -->
+    <script src="https://telegram.org/js/telegram-web-app.js?64"></script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>This store needs JavaScript and works inside Telegram.</noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

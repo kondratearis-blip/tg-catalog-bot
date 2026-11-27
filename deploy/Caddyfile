@@ -1,0 +1,31 @@
+# Caddy перед ботом: HTTPS-сертификат Let's Encrypt получается и продлевается сам.
+# Замените shop.example.ca на свой домен (A-запись домена → IP сервера) и положите файл в /etc/caddy/Caddyfile.
+# В .env бота: PUBLIC_URL=https://shop.example.ca и PUBLIC_PORT=8806.
+
+shop.example.ca {
+	encode zstd gzip
+
+	# Только Mini App и её API; страница настройки бота (порт 8805) наружу не публикуется
+	@app path /app /app/* /api/app/*
+	handle @app {
+		reverse_proxy 127.0.0.1:8806
+	}
+
+	handle {
+		redir /app/ 302
+	}
+
+	log {
+		output file /var/log/caddy/tg-shop.log
+		# Без строки запроса и заголовков: в них подпись Telegram и персональные данные
+		format filter {
+			wrap json
+			fields {
+				request>uri query {
+					delete initData
+				}
+				request>headers>Authorization delete
+			}
+		}
+	}
+}

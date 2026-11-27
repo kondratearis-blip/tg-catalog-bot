@@ -1,0 +1,21 @@
+# Секреты и данные бота (заказы, корзины, состояние)
+.env
+data/
+
+# Данные примеров магазинов (заказы, корзины, документы)
+examples/*/data/
+
+# Mini App: зависимости и сборка
+webapp/node_modules/
+webapp/dist/
+
+# Служебное
+node_modules/
+*.log
+
+# служебное и черновики — не публикуются
+.claude/
+.specify/
+.venv/
+.env*
+!.env.example

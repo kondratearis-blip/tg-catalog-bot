@@ -1,0 +1,20 @@
+{
+  "name": "tg-catalog-bot",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Бот-каталог — универсальный Telegram-магазин: разделы, карточки с фото, корзина, оформление заказа, заказы владельцу",
+  "scripts": {
+    "start": "node bot.mjs",
+    "emulator": "node bot.mjs --emulator",
+    "photos": "node tools/make-demo-photos.mjs",
+    "test": "node --test \"tests/*.test.mjs\"",
+    "webapp:dev": "npm --prefix webapp run dev",
+    "webapp:build": "npm --prefix webapp run build",
+    "webapp:test": "npm --prefix webapp test",
+    "dev-init-data": "node tools/dev-init-data.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

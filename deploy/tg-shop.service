@@ -1,0 +1,31 @@
+# systemd: бот + Mini App как служба. Файл кладётся в /etc/systemd/system/tg-shop.service
+#   sudo systemctl daemon-reload && sudo systemctl enable --now tg-shop
+#   journalctl -u tg-shop -f   — журнал
+[Unit]
+Description=Telegram shop bot and Mini App
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=tgshop
+Group=tgshop
+WorkingDirectory=/opt/tg-shop
+ExecStart=/usr/bin/node bot.mjs --no-browser
+Restart=always
+RestartSec=5
+Environment=NODE_ENV=production
+# База с контактами и зашифрованные документы — только для пользователя службы
+UMask=0077
+
+# Изоляция: писать можно только в папку бота (data/, .env, catalog/photos)
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/opt/tg-shop
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,77 @@
+{
+  "cover": "photos/cover.jpg",
+  "categories": [
+    { "id": "devices", "title": "Devices", "emoji": "", "photo": "photos/cat-devices.jpg", "description": "Pod kits, sold without liquid" },
+    { "id": "pods", "title": "Pods", "emoji": "", "photo": "photos/cat-pods.jpg", "description": "Prefilled pods, 2 mL each" },
+    { "id": "liquids", "title": "E-liquids", "emoji": "", "photo": "photos/cat-liquids.jpg", "description": "30 mL bottles, Ontario excise stamp" },
+    { "id": "parts", "title": "Coils & parts", "emoji": "", "photo": "photos/cat-parts.jpg", "description": "Replacement coils and cables" }
+  ],
+  "products": [
+    {
+      "id": "pod-kit", "category": "devices", "title": "Pod Kit", "brand": "Northline", "photo": "photos/pod-kit.jpg", "available": true,
+      "description": "Refillable pod device with a 1000 mAh battery and USB-C charging. Draw-activated, fits Northline 2 mL pods. Sold without liquid.",
+      "regulated": { "type": "device", "hasLithiumBattery": true },
+      "variants": [ { "id": "graphite", "title": "Graphite", "price": 3499 }, { "id": "silver", "title": "Silver", "price": 3499 } ]
+    },
+    {
+      "id": "mini-kit", "category": "devices", "title": "Mini Kit", "brand": "Northline", "photo": "photos/mini-kit.jpg", "available": true,
+      "description": "Compact pod device with a 650 mAh battery and USB-C charging. Uses the same 2 mL pods. Sold without liquid.",
+      "regulated": { "type": "device", "hasLithiumBattery": true },
+      "variants": [ { "id": "1", "title": "1 unit", "price": 2499 } ]
+    },
+    {
+      "id": "pods-tobacco", "category": "pods", "title": "Classic Tobacco Pods", "brand": "Northline", "photo": "photos/pods-tobacco.jpg", "available": true,
+      "description": "Two prefilled pods of 2 mL. Dry, classic tobacco profile. Nicotine salt.",
+      "regulated": { "type": "prefilled", "nicotineMgPerMl": 20, "volumeMl": 4, "flavourClass": "tobacco", "exciseStamp": "CA-ON" },
+      "variants": [ { "id": "12", "title": "12 mg/mL", "price": 1499, "nicotineMgPerMl": 12 }, { "id": "20", "title": "20 mg/mL", "price": 1499, "nicotineMgPerMl": 20 } ]
+    },
+    {
+      "id": "pods-mint", "category": "pods", "title": "Cool Mint Pods", "brand": "Northline", "photo": "photos/pods-mint.jpg", "available": true,
+      "description": "Two prefilled pods of 2 mL. Crisp spearmint. Nicotine salt.",
+      "regulated": { "type": "prefilled", "nicotineMgPerMl": 20, "volumeMl": 4, "flavourClass": "mint-menthol", "exciseStamp": "CA-ON" },
+      "variants": [ { "id": "12", "title": "12 mg/mL", "price": 1499, "nicotineMgPerMl": 12 }, { "id": "20", "title": "20 mg/mL", "price": 1499, "nicotineMgPerMl": 20 } ]
+    },
+    {
+      "id": "pods-menthol", "category": "pods", "title": "Menthol Pods", "brand": "Northline", "photo": "photos/pods-menthol.jpg", "available": false,
+      "description": "Two prefilled pods of 2 mL. Strong menthol. Nicotine salt.",
+      "regulated": { "type": "prefilled", "nicotineMgPerMl": 20, "volumeMl": 4, "flavourClass": "mint-menthol", "exciseStamp": "CA-ON" },
+      "variants": [ { "id": "20", "title": "20 mg/mL", "price": 1499, "nicotineMgPerMl": 20 } ]
+    },
+    {
+      "id": "pods-mango", "category": "pods", "title": "Mango Pods", "brand": "Northline", "photo": "photos/pods-mango.jpg", "available": true,
+      "description": "Two prefilled pods of 2 mL. Ripe mango. Nicotine salt.",
+      "regulated": { "type": "prefilled", "nicotineMgPerMl": 20, "volumeMl": 4, "flavourClass": "other", "exciseStamp": "CA-ON" },
+      "variants": [ { "id": "20", "title": "20 mg/mL", "price": 1499, "nicotineMgPerMl": 20 } ]
+    },
+    {
+      "id": "liquid-tobacco", "category": "liquids", "title": "Virginia Tobacco E-liquid", "brand": "Northline", "photo": "photos/liquid-tobacco.jpg", "available": true,
+      "description": "30 mL bottle, 50/50 PG/VG. Mild, slightly sweet Virginia tobacco. Child-resistant cap.",
+      "regulated": { "type": "e-liquid", "nicotineMgPerMl": 12, "volumeMl": 30, "flavourClass": "tobacco", "exciseStamp": "CA-ON" },
+      "variants": [ { "id": "3", "title": "3 mg/mL", "price": 1999, "nicotineMgPerMl": 3 }, { "id": "6", "title": "6 mg/mL", "price": 1999, "nicotineMgPerMl": 6 }, { "id": "12", "title": "12 mg/mL", "price": 1999, "nicotineMgPerMl": 12 } ]
+    },
+    {
+      "id": "liquid-menthol", "category": "liquids", "title": "Arctic Menthol E-liquid", "brand": "Northline", "photo": "photos/liquid-menthol.jpg", "available": true,
+      "description": "30 mL bottle, 50/50 PG/VG. Clean, cooling menthol. Child-resistant cap.",
+      "regulated": { "type": "e-liquid", "nicotineMgPerMl": 12, "volumeMl": 30, "flavourClass": "mint-menthol", "exciseStamp": "CA-ON" },
+      "variants": [ { "id": "3", "title": "3 mg/mL", "price": 1999, "nicotineMgPerMl": 3 }, { "id": "6", "title": "6 mg/mL", "price": 1999, "nicotineMgPerMl": 6 }, { "id": "12", "title": "12 mg/mL", "price": 1999, "nicotineMgPerMl": 12 } ]
+    },
+    {
+      "id": "liquid-base", "category": "liquids", "title": "Unflavoured Base", "brand": "Northline", "photo": "photos/liquid-base.jpg", "available": true,
+      "description": "30 mL bottle, 50/50 PG/VG, no flavouring and no nicotine. Child-resistant cap.",
+      "regulated": { "type": "e-liquid", "nicotineMgPerMl": 0, "volumeMl": 30, "flavourClass": "unflavoured", "exciseStamp": "CA-ON" },
+      "variants": [ { "id": "1", "title": "30 mL", "price": 1299 } ]
+    },
+    {
+      "id": "coils", "category": "parts", "title": "Replacement Coils 0.8 Ω", "brand": "Northline", "photo": "photos/coils.jpg", "available": true,
+      "description": "Pack of five mesh coils for the Pod Kit. Replace every 1–2 weeks.",
+      "regulated": { "type": "component", "hasLithiumBattery": false },
+      "variants": [ { "id": "5", "title": "5 pack", "price": 1499 } ]
+    },
+    {
+      "id": "cable", "category": "parts", "title": "USB-C Charging Cable", "brand": "Northline", "photo": "photos/cable.jpg", "available": true,
+      "description": "1 m braided USB-C cable for all Northline devices.",
+      "regulated": { "type": "component", "hasLithiumBattery": false },
+      "variants": [ { "id": "1", "title": "1 m", "price": 899 } ]
+    }
+  ]
+}

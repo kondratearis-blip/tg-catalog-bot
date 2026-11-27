@@ -1,0 +1,54 @@
+/* Цвета берутся из темы Telegram (переменные --tg-theme-* ставит telegram-web-app.js).
+   Вне Telegram — запасная светлая или тёмная палитра по настройке системы. */
+:root {
+  --fallback-bg: #ffffff;
+  --fallback-secondary-bg: #f2f3f5;
+  --fallback-section-bg: #ffffff;
+  --fallback-text: #11161c;
+  --fallback-hint: #7b828c;
+  --fallback-link: #2678c9;
+  --fallback-button: #2678c9;
+  --fallback-button-text: #ffffff;
+  --fallback-accent: #2678c9;
+  --fallback-subtitle: #6b7380;
+  --fallback-destructive: #d93f3f;
+  --fallback-separator: rgba(17, 22, 28, 0.09);
+}
+
+:root[data-scheme='dark'] {
+  --fallback-bg: #17191d;
+  --fallback-secondary-bg: #0f1013;
+  --fallback-section-bg: #1d2025;
+  --fallback-text: #f2f4f7;
+  --fallback-hint: #8b929c;
+  --fallback-link: #5aa7f0;
+  --fallback-button: #3d8be0;
+  --fallback-button-text: #ffffff;
+  --fallback-accent: #5aa7f0;
+  --fallback-subtitle: #9aa1ab;
+  --fallback-destructive: #f06a6a;
+  --fallback-separator: rgba(255, 255, 255, 0.08);
+}
+
+:root {
+  --bg: var(--tg-theme-bg-color, var(--fallback-bg));
+  --secondary-bg: var(--tg-theme-secondary-bg-color, var(--fallback-secondary-bg));
+  --section-bg: var(--tg-theme-section-bg-color, var(--fallback-section-bg));
+  --text: var(--tg-theme-text-color, var(--fallback-text));
+  --hint: var(--tg-theme-hint-color, var(--fallback-hint));
+  --link: var(--tg-theme-link-color, var(--fallback-link));
+  --button: var(--tg-theme-button-color, var(--fallback-button));
+  --button-text: var(--tg-theme-button-text-color, var(--fallback-button-text));
+  --accent: var(--tg-theme-accent-text-color, var(--fallback-accent));
+  --subtitle: var(--tg-theme-subtitle-text-color, var(--fallback-subtitle));
+  --destructive: var(--tg-theme-destructive-text-color, var(--fallback-destructive));
+  --separator: var(--tg-theme-section-separator-color, var(--fallback-separator));
+
+  --radius: 14px;
+  --radius-small: 10px;
+  --gutter: 16px;
+  --font: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --safe-top: var(--tg-content-safe-area-inset-top, 0px);
+  --safe-bottom: max(var(--tg-safe-area-inset-bottom, 0px), env(safe-area-inset-bottom, 0px));
+  --main-bar-height: 76px;
+}
